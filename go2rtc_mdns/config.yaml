@@ -3,7 +3,7 @@ description: go2rtc, mDNS only on networks listed in /config/go2rtc-mdns.txt
 url: https://github.com/MichaelHeissner/go2rtc-addon
 image: ghcr.io/michaelheissner/go2rtc-addon-{arch}
 arch: [ aarch64 ]
-version: 1.9.15
+version: 1.10.0
 slug: go2rtc_mdns
 init: false
 startup: system
