@@ -3,7 +3,12 @@ import re
 p = "pkg/mdns/client.go"
 s = open(p).read()
 
+# go2rtc <= 1.9.x: filter closure with Docker check; >= 1.10: xnet.IPNets(nil)
+DF = "true"
 s, n1 = re.subn(r"return !xnet\.Docker\.Contains\(ip\)", "return mdnsAllowed(ip)", s)
+if n1 == 0:
+    DF = "false"
+    s, n1 = re.subn(r"xnet\.IPNets\(nil\)", "xnet.IPNets(mdnsAllowed)", s)
 assert n1 == 1, "filter line not found"
 
 s, n2 = re.subn(
@@ -28,6 +33,9 @@ import (
 // Networks from env GO2RTC_MDNS_NETS (comma separated CIDR) or from the file
 // /config/go2rtc-mdns.txt (one CIDR per line). If none are set: original behavior.
 var allowedNets = loadAllowedNets()
+
+// dockerFilter: upstream <= 1.9.x skipped docker networks, >= 1.10 does not.
+var dockerFilter = DOCKERFILTER
 
 func loadAllowedNets() []*net.IPNet {
 	var list []string
@@ -58,7 +66,7 @@ func mdnsRestricted() bool {
 
 func mdnsAllowed(ip net.IP) bool {
 	if !mdnsRestricted() {
-		return !xnet.Docker.Contains(ip)
+		return !dockerFilter || !xnet.Docker.Contains(ip)
 	}
 	for _, n := range allowedNets {
 		if n.Contains(ip) {
@@ -67,5 +75,5 @@ func mdnsAllowed(ip net.IP) bool {
 	}
 	return false
 }
-''')
+'''.replace("DOCKERFILTER", DF))
 print("patched")
